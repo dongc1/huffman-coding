@@ -1,6 +1,6 @@
 #ifndef NODE_H
 #define NODE_H
-
+#include <string>
 
 struct Node {
 
@@ -19,6 +19,13 @@ struct Node {
         this->zero = zero;
         this->one = one;
         this->code = "";
+    }
+
+    Node(char letter, std::string code)
+          : letter(letter),code(code) {
+        this->weight = 0;
+        this->zero = nullptr;
+        this->one = nullptr;
     }
 
     char letter;        // letter character to be stored

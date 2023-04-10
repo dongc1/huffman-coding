@@ -57,13 +57,10 @@ public:
      */
     bool extract(std::string &binary_string);
 
-
 private:
     std::string buffer;
     std::fstream file;
     std::string mode;
-
-
 
 };
 

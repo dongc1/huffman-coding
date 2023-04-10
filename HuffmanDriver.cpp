@@ -31,10 +31,6 @@ int main() {
         cout << "That is not a valid choice." << endl;
     }
 
-
-
-
-
 //    string starting_string = "go go gophers for the win!";
 //    h->setText(starting_string);
 //    string encoded_string = h->encode();
