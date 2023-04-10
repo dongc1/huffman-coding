@@ -83,7 +83,7 @@ void Huffman::BuildTree(const string& filePath) {
 void Huffman::BuildDictionary(Node* tree, const string& prefix) {
     // node is a leaf the return to the last level
     if (tree->one == nullptr && tree->zero == nullptr) {
-        // push back to the map
+        // put in the map
         this->Dict[tree->letter] = prefix;
         return;
     }
