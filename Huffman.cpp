@@ -28,7 +28,7 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
     ifstream infile(filePath, ios::in);
 
     if (!infile.is_open()) {
-        std::cerr << "Error: Could not open file." << std::endl;
+        cout << "Error: Could not open file." << endl;
         return;
     }
 
