@@ -11,6 +11,50 @@ Huffman::~Huffman() {
     }
 }
 
+Huffman::Huffman(const Huffman& rhs) {
+    // Deep copy of the frequency table
+    this->FrequencyT = rhs.FrequencyT;
+    // copy the dictionary
+    this->Dict = rhs.Dict;
+    // copy the Huffman tree
+    this->treeRoot = copy(rhs.treeRoot);
+}
+
+Huffman& Huffman::operator=(const Huffman& rhs) {
+    // Check for self-assignment
+    if (this == &rhs) {
+        return *this;
+    }
+
+    // copy the frequency table
+    this->FrequencyT = rhs.FrequencyT;
+
+    // copy the dictionary
+    this->Dict = rhs.Dict;
+
+    // Delete the current tree if it exists
+    if (this->treeRoot != nullptr) {
+        deleteTree(this->treeRoot);
+    }
+
+    // Deep copy of the Huffman tree
+    this->treeRoot = copy(rhs.treeRoot);
+
+    return *this;
+}
+
+Node* Huffman::copy(const Node* otherNode) {
+    // preorder <data><left><right>
+    if (otherNode == nullptr) {
+        return nullptr;
+    }
+
+    Node* newNode = new Node(otherNode->letter, otherNode->weight);
+    newNode->zero = copy(otherNode->zero);
+    newNode->one = copy(otherNode->one);
+    return newNode;
+}
+
 void Huffman::deleteTree(Node*& node) {
     // postorder <left><right><data>
     if (node == nullptr) {
@@ -33,6 +77,7 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
     }
 
     // Read the file character by character
+    // build frequency table
     char currentCharacter;
     while (infile.get(currentCharacter)) {
         if (this->FrequencyT.find(currentCharacter) != this->FrequencyT.end()) {
@@ -42,6 +87,9 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
         }
     }
 
+    // Add PSEUDO_EOF to the dictionary
+    this->FrequencyT[PSEUDO_EOF] = 1;
+
     // close the file
     infile.close();
 }
@@ -49,8 +97,10 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
 void Huffman::BuildTree(const string& filePath) {
     // First build the frequency table
     BuildFrequencyTable(filePath);
+
     // create priority Queue
     auto priorityQ = new priority_queue<Node*, vector<Node*>, compareWeights>;
+
     // Create a priority queue of nodes
     for (const auto& MaPToNode : this->FrequencyT) {
         char character = MaPToNode.first;
@@ -59,14 +109,14 @@ void Huffman::BuildTree(const string& filePath) {
         Node* newNode = new Node(character, frequency);
         priorityQ->push(newNode);
     }
+
     // Make parent nodes up to the root
-    while (!priorityQ->empty()) {
+    while (priorityQ->size() > 1) {
         // Dequeue 2 lowest-priority nodes
         Node* left = priorityQ->top();
         priorityQ->pop();
         Node* right = priorityQ->top();
         priorityQ->pop();
-
         // Make a parent for the two nodes
         int freqSum = right->weight + left->weight;
         // create internal node
@@ -75,6 +125,7 @@ void Huffman::BuildTree(const string& filePath) {
         // Enqueue parent into nodes
         priorityQ->push(internalNode);
     }
+
     // update the Root
     this->treeRoot = priorityQ->top();
     delete priorityQ;
@@ -94,12 +145,10 @@ void Huffman::BuildDictionary(Node* tree, const string& prefix) {
 }
 
 void Huffman::compress(const string& in_file, const string& out_file) {
-    //string content = ReadFile(in_file);
     // Build the Hoffman Tree
     BuildTree(in_file);
     // Build the dictionary of the char
     BuildDictionary(this->treeRoot, "");
-
     // dynamic allocate storage to read and write file
     Storage* storage = new Storage;
 
@@ -108,15 +157,17 @@ void Huffman::compress(const string& in_file, const string& out_file) {
         std::cout << "There was an error opening the file." << std::endl;
         exit(0);
     }
-    // store the Frequency in the file
-    stringstream buffer;
+
     // add dictionary to the header file
+    // concatenate the dictionary through string stream
+    stringstream buffer;
     for (auto& it : this->Dict) {
         // save the letter as binary string to avoid delimiter repeated problem
         std::bitset<8> char_bits(static_cast<unsigned long long>(it.first));
         // write to buffer
         buffer << char_bits.to_string() << ' ' << it.second << '\n';
     }
+
     // set header
     storage->setHeader(buffer.str());
 
@@ -128,11 +179,15 @@ void Huffman::compress(const string& in_file, const string& out_file) {
     }
 
     //start compression
+    // compare the dictionary character by character
     char currentCharacter;
     while (inFile.get(currentCharacter)) {
+        // write to file
         storage->insert(this->Dict[currentCharacter]);
     }
 
+    // Insert PSEUDO_EOF to the end of the file before close
+    storage->insert(this->Dict[PSEUDO_EOF]);
     // close the file that to be compressed
     inFile.close();
     // close the storage object for writing
@@ -153,12 +208,16 @@ string Huffman::Decode(const string& compressedMsg) {
     stringstream decodedTextStream;
     string currentCode;
     for (auto i = 0; i < compressedMsg.length(); i++) {
-        // concatenate the bit and find in hashmap
+        // concatenate the bit and compare to the hashmap
         char bit = compressedMsg[i];
         currentCode += bit;
         // find the position
         auto it = reverseDict.find(currentCode);
         if (it != reverseDict.end()) {
+            // stop reading when meet the special char
+            if (it->second == PSEUDO_EOF) {
+                break;
+            }
             decodedTextStream << it->second;
             // reset as default
             currentCode = "";
@@ -199,7 +258,7 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
         // result stores all the content
         contentStream << result;
     }
-
+    // write to file
     OutputFile(out_file,  Decode(contentStream.str()));
     // close the storage object for reading
     storage->close();
@@ -207,15 +266,9 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
     delete storage;
 }
 
-
 void Huffman::OutputFile(const string& filename, const string& result) {
     // open the file and write to it
     ofstream outfile(filename, ios::out);
     outfile << result;
     outfile.close();
 }
-
-
-
-
-
