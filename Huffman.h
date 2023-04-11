@@ -15,6 +15,11 @@ using namespace std;
 
 #ifndef HUFFMAN_H
 #define HUFFMAN_H
+
+/**
+ * The Huffman class provides an implementation of the Huffman coding algorithm
+ * for lossless data compression and decompression.
+ */
 class Huffman {
 public:
     /**
