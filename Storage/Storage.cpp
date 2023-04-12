@@ -76,7 +76,6 @@ void Storage::insert(std::string binary_string) {
     }
 }
 
-
 bool Storage::extract(std::string &binary_string) {
     // read the next 8 bits in to a char variable.
     unsigned char p;
@@ -93,7 +92,3 @@ bool Storage::extract(std::string &binary_string) {
     // return true for success
     return true;
 }
-
-
-
-
