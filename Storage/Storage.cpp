@@ -92,3 +92,4 @@ bool Storage::extract(std::string &binary_string) {
     // return true for success
     return true;
 }
+

@@ -28,7 +28,6 @@ struct Node {
     std::string code;   // binary string code created from the huffman tree
 };
 
-
 #endif //NODE_H
 
 
