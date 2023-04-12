@@ -78,6 +78,10 @@ store in a variable, then it calls the Decode(const string& compressedMsg) funct
 the decoded content will be written the resulting to the file. The first version of my decompression is to store the frequency and re-do everything in compression like build tree, build dictionary. But I noticed it is so redundant. 
 So I switched to build a reversed version of the dictionary to decode which only takes O(1) to look up every time in the best scenario.
 
+In the part of optimization, I changed the place that needs to concatenate the string to use string stream to handle, which may reduce the time to reallocate memory. 
+I build the Big three in c++ and use delete after the dynamic allocated variables don't need to use any more to handle the memory usage. Also, I tried to avoid nested loop to increase time efficiency.
+Additionally, I used const and & if it dose not need to change the value, to avoid duplicate copy.
+
 To use this program, compile it and then run the executable. The user will be prompted to choose between compression (option 1) and decompression (option 2). Next, provide the input file path and the output file path. 
 The program will perform the chosen operation and save the result to the specified output file.
 
