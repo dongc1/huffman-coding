@@ -48,3 +48,53 @@ I've also included a Node.h file that can be used for the huffman tree or as an 
 
 
 ## Enter you description below:
+This program is a implementation of Huffman compression algorithm, which is used to compress and decompress text files.
+The algorithm works by constructing a frequency table of characters in the input file, then builds a binary tree to create 
+a dictionary for comparing the contents to be compressed based on the frequency table. 
+There are mainly two parts in the function, one that is compression and another is decompression. The program in the compression includes BuildTree and BuildDictionary() and 
+write to file; the part of the decompression includes 
+
+In the compression, the program first starts with the BuildTree(const string& filePath). The function first calls the BuildFrequencyTable(const string& filePath), 
+which reads the input file character by character and builds the frequency table by using unordered_map and adds a PSEUDO_EOF in the frequency table to prepare for the decompression. 
+The first time I did this part was using the vector to push_back the node that has been initialized to be the frequency table. But that method is really inefficient, taking up
+a large memory and reading and searching speed takes O(n), because it cannot use binary search algorithm that needs to be sorted pattern. So I go
+searching the more efficient container - the map. But map is build on the red-black tree which may take O(logn) to searching and a large memory
+usage to store the pointer. So I finally choose unordered_map which is built on hash_map that the searching may take O(1) in the best case;
+After the frequency table, BuildTree function creates a priority queue of nodes, where each node represents a character and its frequency in the input file.
+It then repeatedly dequeues the two nodes from the priority queue, creates a parent node for them, and enqueues the parent node back into the priority queue. 
+This process is repeated until there is only one node left in the queue, which represents the root of the Huffman tree.  Finally, it updates the treeRoot member variable to point to the root of the Huffman tree.
+Then the BuildDictionary(Node* tree, const string& prefix) function will builds a dictionary of codes for each character in the input file based on the Huffman tree generated in the first part of the algorithm.
+It takes as input a pointer to the root of the Huffman tree and a prefix string. If the current node is a leaf node, it will add the prefix string and the corresponding character to the Dict member variable, 
+which is a map that maps each character to its Huffman code. If the current node is not a leaf, it recursively calls the BuildDictionary function for its left child (adding a '0' to the prefix string) 
+and for its right child (adding a '1' to the prefix string). After everything to be constructed completely, it will be written to the file by using storage class. The writing to file part first store the dictionary
+to the file and insert the content character by character compared to the content of unordered_map<char, string> Dict. In the set header part, I first use the delimiter "," to separate the letter and Huffman code.
+and tried to use the delimiter to initialize back to the node. Then I find the delimiter will conflict to the comma in the text file. Then I used "@" to split up as alternative. 
+I realized what if the file contain the "@" that will break the rule of the game. Then I was inspired by the storage class, I converted the dictionary to Binary format and use ' ' and /n as delimiter, perfectly solving the problem. 
+Then the compress function will write the pre-arranged PSEUDO_EOF to the end of the file, which is a flag that mark to the end of the file and will stop the decompression file continuing read file, 
+due to the file written as the binary pattern 8 bits a time, and the file is not likely to always proportional to the 8.
+
+In the decompression part, the program reads the header file back and push to the unordered_map and then extract all binary string 8 bits at a time until there is nothing left to read to 
+store in a variable, then it calls the Decode(const string& compressedMsg) function to decode the binary content, which will build up a reversed dictionary to easier to look up until it meets the PSEUDO_EOF to stop. And then 
+the decoded content will be written the resulting to the file. The first version of my decompression is to store the frequency and re-do everything in compression like build tree, build dictionary. But I noticed it is so redundant. 
+So I switched to build a reversed version of the dictionary to decode which only takes O(1) to look up every time in the best scenario.
+
+To use this program, compile it and then run the executable. The user will be prompted to choose between compression (option 1) and decompression (option 2). Next, provide the input file path and the output file path. 
+The program will perform the chosen operation and save the result to the specified output file.
+
+The compression rate varies depending on the input file's content and the size of the original file. 
+When compressing a large text file more than 1MB of English text, the program compressed it to around 50% - 60% of its original size. 
+In addition, the actual compression rate depends on the input file's content, since the Huffman algorithm is more efficient with files containing more repetitive or predictable data
+(the most repetitive character will have less length in building dictionary).
+
+![Holmes-compress.png](images%2FHolmes-compress.png)
+
+![MoBY-DICK-compress.png](images%2FMoBY-DICK-compress.png)
+
+![sample-2mb-compress.png](images%2Fsample-2mb-compress.png)
+
+![100west-compress.png](images%2F100west-compress.png)
+
+However, if the file is smaller than 1 MB, the compression effect is not ideal. Because it may take up more space to store the 
+decode information, such as the file gogogophers.
+
+![gogo-compress.png](images%2Fgogo-compress.png)
