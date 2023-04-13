@@ -55,9 +55,8 @@ private:
     void BuildFrequencyTable(const string& filePath);
     /**
      * Constructs the Huffman tree based on the frequency table
-     * @param filePath The path of the input file for which the Huffman tree is to be built
      */
-    void BuildTree(const string& filePath);
+    void BuildTree();
     /**
      * Constructs the Huffman dictionary using the Huffman tree
      * @param tree A pointer to the root node of the Huffman tree

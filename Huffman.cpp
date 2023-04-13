@@ -94,10 +94,7 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
     infile.close();
 }
 
-void Huffman::BuildTree(const string& filePath) {
-    // First build the frequency table
-    BuildFrequencyTable(filePath);
-
+void Huffman::BuildTree() {
     // create priority Queue
     auto priorityQ = new priority_queue<Node*, vector<Node*>, compareWeights>;
 
@@ -145,8 +142,10 @@ void Huffman::BuildDictionary(Node* tree, const string& prefix) {
 }
 
 void Huffman::compress(const string& in_file, const string& out_file) {
+    // First build the frequency table
+    BuildFrequencyTable(in_file);
     // Build the Hoffman Tree
-    BuildTree(in_file);
+    BuildTree();
     // Build the dictionary of the char
     BuildDictionary(this->treeRoot, "");
     // dynamic allocate storage to read and write file

@@ -21,13 +21,6 @@ struct Node {
         this->code = "";
     }
 
-    Node(char letter, std::string code)
-          : letter(letter),code(code) {
-        this->weight = 0;
-        this->zero = nullptr;
-        this->one = nullptr;
-    }
-
     char letter;        // letter character to be stored
     Node* zero;
     Node* one;
