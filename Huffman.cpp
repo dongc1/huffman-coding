@@ -86,8 +86,7 @@ void Huffman::BuildFrequencyTable(const string& filePath) {
             this->FrequencyT[currentCharacter] = 1;
         }
     }
-
-    // Add PSEUDO_EOF to the dictionary
+    // Add PSEUDO_EOF to the dictionary first
     this->FrequencyT[PSEUDO_EOF] = 1;
 
     // close the file
@@ -157,10 +156,10 @@ void Huffman::compress(const string& in_file, const string& out_file) {
         exit(0);
     }
 
-    // add dictionary to the header file
+    // add Frequency to the header file
     // concatenate the dictionary through string stream
     stringstream buffer;
-    for (auto& it : this->Dict) {
+    for (auto& it : this->FrequencyT) {
         // save the letter as binary string to avoid delimiter repeated problem
         std::bitset<8> char_bits(static_cast<unsigned long long>(it.first));
         // write to buffer
@@ -196,30 +195,26 @@ void Huffman::compress(const string& in_file, const string& out_file) {
 }
 
 string Huffman::Decode(const string& compressedMsg) {
-    // Construct a reverse dictionary for faster lookup
-    unordered_map<string, char> reverseDict;
-    // traverse and set value
-    for (const auto& it : Dict) {
-        reverseDict[it.second] = it.first;
-    }
-
-    // reduce the number of reallocation as the string grows
+    Node* current = this->treeRoot;
+    // Reduce the number of reallocation as the string grows
     stringstream decodedTextStream;
-    string currentCode;
-    for (auto i = 0; i < compressedMsg.length(); i++) {
-        // concatenate the bit and compare to the hashmap
-        char bit = compressedMsg[i];
-        currentCode += bit;
-        // find the position
-        auto it = reverseDict.find(currentCode);
-        if (it != reverseDict.end()) {
-            // stop reading when meet the special char
-            if (it->second == PSEUDO_EOF) {
+    string result;
+    for (auto bit : compressedMsg) {
+        // Go to left or right child based on bit value
+        if (bit == '0') {
+            current = current->zero;
+        } else {
+            current = current->one;
+        }
+
+        // If the node is a leaf, add the character to the
+        // decompressed result and reset the current node to the tree root
+        if (current->zero == nullptr && current->one == nullptr) {
+            if (current->letter == PSEUDO_EOF) {
                 break;
             }
-            decodedTextStream << it->second;
-            // reset as default
-            currentCode = "";
+            decodedTextStream << current->letter;
+            current = this->treeRoot;
         }
     }
     return decodedTextStream.str();
@@ -242,13 +237,16 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
     istringstream iss(header);
     string key_bits_str;
     string value;
-    // read the header information one by one
-    // put into diction
+    // read the header information
+    // put into frequency table
     while (iss >> key_bits_str >> value) {
         std::bitset<8> char_bits(key_bits_str);
         char key = static_cast<char>(char_bits.to_ulong());
-        this->Dict[key] = value;
+        this->FrequencyT[key] = stoi(value);
     }
+
+    // use frequency table to build tree
+    BuildTree();
 
     string result;
     stringstream contentStream;
