@@ -36,6 +36,12 @@ public:
      */
     Huffman(const Huffman& rhs);
     /**
+    * Assignment operator
+    * @param rhs The right hand side to be copied
+    * @return A reference to the current object
+    */
+    Huffman& operator=(const Huffman& rhs);
+    /**
      * Compresses the input file using Huffman encoding and writes the compressed data to the file
      * @param infile The input file to be compressed
      * @param out_file The output file to store the compressed data
@@ -89,12 +95,6 @@ private:
      * @return A pointer to the new deep-copied Huffman tree node
      */
     Node* copy(const Node* otherNode);
-    /**
-     * Assignment operator
-     * @param rhs The right hand side to be copied
-     * @return A reference to the current object
-    */
-    Huffman& operator=(const Huffman& rhs);
 
     // data member
     map<char, int> FrequencyT;
