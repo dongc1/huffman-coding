@@ -4,7 +4,6 @@
 #include <queue>
 #include <sstream>
 #include <fstream>
-#include <unordered_map>
 #include <map>
 // Create a Pseudo-EOF to mark a place to stop reading
 // The idea comes from https://www2.cs.duke.edu/csed/poop/huff/info/#pseudo-eof
