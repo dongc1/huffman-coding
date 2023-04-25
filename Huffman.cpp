@@ -231,7 +231,7 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
 
     bool eof_found = false;
     // read and write to file chunk by chunk
-    while (storage->extract(result) && !eof_found) {
+    while (storage->extract(result)) {
         result = remaining + result;
 
         Node* current = this->treeRoot;
