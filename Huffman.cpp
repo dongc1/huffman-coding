@@ -194,32 +194,6 @@ void Huffman::compress(const string& in_file, const string& out_file) {
     delete storage;
 }
 
-string Huffman::Decode(const string& compressedMsg) {
-    Node* current = this->treeRoot;
-    // Reduce the number of reallocation as the string grows
-    stringstream decodedTextStream;
-    string result;
-    for (auto bit : compressedMsg) {
-        // Go to left or right child based on bit value
-        if (bit == '0') {
-            current = current->zero;
-        } else {
-            current = current->one;
-        }
-
-        // If the node is a leaf, add the character to the
-        // decompressed result and reset the current node to the tree root
-        if (current->zero == nullptr && current->one == nullptr) {
-            if (current->letter == PSEUDO_EOF) {
-                break;
-            }
-            decodedTextStream << current->letter;
-            current = this->treeRoot;
-        }
-    }
-    return decodedTextStream.str();
-}
-
 void Huffman::decompress(const string &in_file, const string &out_file) {
     // Build a new Frequency table
     // Create a new storage object
@@ -248,24 +222,63 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
     // use frequency table to build tree
     BuildTree();
 
+    // Open the output file for writing
+    ofstream outfile(out_file, ios::out);
+
     string result;
-    stringstream contentStream;
-    // extract all binary string 8 bits at a time until there is nothing left to read
-    while (storage->extract(result)) {
-        // result stores all the content
-        contentStream << result;
+    // for record the remaining char
+    string remaining;
+
+    bool eof_found = false;
+    // read and write to file chunk by chunk
+    while (storage->extract(result) && !eof_found) {
+        result = remaining + result;
+
+        Node* current = this->treeRoot;
+        // create a flag to
+        int flag = -1;
+        // Reduce the number of reallocation as the string grows
+        stringstream decodedTextStream;
+        // Traversing the tree depends on the size of the result
+        for (int i = 0; i < result.size(); ++i) {
+            // Go to left or right child based on bit value
+            if (result[i] == '0') {
+                current = current->zero;
+            }
+            else {
+                current = current->one;
+            }
+            // If the node is a leaf, add the character to decodedTextStream
+            if (current->zero == nullptr && current->one == nullptr) {
+                // update the flag index for the concatenation
+                flag = i;
+                // check if read the PSEUDO_EOF
+                if (current->letter == PSEUDO_EOF) {
+                    eof_found = true;
+                    // break the for loop
+                    break;
+                }
+                // Add the char the decodedTextStream
+                decodedTextStream << current->letter;
+                // reset the current node to the tree root
+                current = this->treeRoot;
+            }
+        }
+        // write to file
+        outfile << decodedTextStream.str();
+
+        // break the while loop
+        if (eof_found) {
+            break;
+        }
+        // concatenate the remaining to the result
+        remaining = result.substr(flag + 1);
     }
-    // write to file
-    OutputFile(out_file,  Decode(contentStream.str()));
+
+    // close the writing file
+    outfile.close();
     // close the storage object for reading
     storage->close();
     // delete dynamic allocate
     delete storage;
-}
-
-void Huffman::OutputFile(const string& filename, const string& result) {
-    // open the file and write to it
-    ofstream outfile(filename, ios::out);
-    outfile << result;
-    outfile.close();
 }

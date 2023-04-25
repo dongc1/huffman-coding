@@ -53,7 +53,6 @@ public:
      */
     void decompress(const string &in_file, const string &out_file);
 private:
-    // Section 1
     /**
      * Builds the frequency table for the given input file
      * @param filePath The path of the input file for which the frequency table is to be built
@@ -69,20 +68,6 @@ private:
      * @param prefix A string representing the current prefix for the node during tree traversal
      */
     void BuildDictionary(Node*tree, const string& prefix);
-    /**
-     * Writes the given content to the specified output file
-     * @param filename The name of the output file
-     * @param result The content to be written to the output file
-     */
-    void OutputFile(const string& filename, const string& result);
-    // section 2
-    /**
-     * Decodes a compressed message using the Huffman dictionary
-     * @param compressedMsg The compressed message in the form of a binary string
-     * @return The decompressed message as a string
-     */
-    string Decode(const string& compressedMsg);
-    // section 3
     /**
      * Deletes the Huffman tree using a post-order traversal
      * @param node A pointer to the current node during the tree traversal
