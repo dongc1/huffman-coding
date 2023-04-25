@@ -74,16 +74,17 @@ But I realized that if the file contains the "@" that will break the rule of the
 Then the compress function will write the pre-arranged PSEUDO_EOF to the end of the file, which is a flag that marks the end of the file and will stop the decompression file from continuing to read the file,
 due to the file being written as the binary pattern 8 bits at a time, and the file is not likely to always proportional to the 8.
 
-In the decompression part, the program reads the header file back and push to the map to build the frequency table and then build the tree again by using the frequency table, then extract all binary strings 8 bits at a time until there is nothing left to read to
-store in a variable, then it calls the Decode(const string& compressedMsg) function to decode the binary content. It uses a loop to process each bit in the compressedMsg string. If the current bit is '0', it follows the left child of the current node;
-if it is '1', then follow the right child. When it reaches a leaf node, it will add the character represented by that leaf to the decoded text and resets the current node to the root of the Huffman tree. If the character meets the pseudo-EOF character,
-the loop breaks, indicating that the end of the compressed message has been reached. And then the decoded content will be written the resulting to the file.
+In the decompression part, the program reads the header file back and push to the map to build the frequency table and then build the tree again by using the frequency table.
+After the Huffman tree is built, the function reads the compressed message from the input file chunk by chunk. The chunks are concatenated to any remaining bits from the previous chunk that were not decoded into a character. 
+The concatenated result is then decoded character by character by traversing the Huffman tree. The traversal of the Huffman tree is done by following a path in the tree based on the value of each bit in the compressed message. 
+If the current bit is '0', it follows the left child of the current node; if it is '1', then follow the right child. If the traversal reaches a leaf node, the character associated with that leaf node is written to the output file. 
+If the traversal reaches the PSEUDO_EOF character, meaning that the end of the compressed message has been reached, and the function stops reading from the file by the storage.
 The first version of my decompression is to store the reversed_map of the dictionary. But my dear professor Paul said it cannot be used in such a tricky way. Then I compromised to
 use this educational way to build the tree.
 
 In the part of optimization, I changed the place that needs to concatenate the string to use string stream to handle, which may reduce the time to reallocate memory.
 I build the Big Three in C++ and use delete after the dynamically allocated variables that don't need to use anymore to handle the memory usage. Also, I tried to avoid nested loops to increase time efficiency.
-Additionally, I used const and & if it does not need to change the value to avoid duplicate copies.
+But in the decompression Part, it is excusable to sacrifice time complexity for memory efficiency. Additionally, I used const and & if it does not need to change the value to avoid duplicate copies.
 
 To use this program, compile it and then run the executable. The user will be prompted to choose between compression (option 1) and decompression (option 2). Next, provide the input file path and the output file path.
 The program will perform the chosen operation and save the result to the specified output file.
