@@ -250,7 +250,7 @@ void Huffman::decompress(const string &in_file, const string &out_file) {
             }
             // If the node is a leaf, add the character to decodedTextStream
             if (current->zero == nullptr && current->one == nullptr) {
-                // update the flag index for the concatenation
+                // update the flag index for the concatenation of remaining
                 flag = i;
                 // check if read the PSEUDO_EOF
                 if (current->letter == PSEUDO_EOF) {
