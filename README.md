@@ -3,7 +3,7 @@
 2. Get input file path.
 3. Get a path to save the new compressed or decompressed file.
 4. And then exit.  Your program should **not** remain open between compression and decompression sessions. 
-
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 This program is an implementation of the Huffman compression algorithm, which is used to compress and decompress text files.
 The algorithm works by constructing a frequency table of characters in the input file, then builds a binary tree to create
 a dictionary for comparing the contents to be compressed based on the frequency table.
